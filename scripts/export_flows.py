@@ -7,7 +7,7 @@ outputs normalized JSON for downstream processing.
 
 Usage:
     # Live collection from Hubble relay (requires running cluster)
-    python export_flows.py --out out/flows.json --last 5m
+    python export_flows.py --out out/flows.json --since 5m
 
     # From a file (for testing or replay)
     python export_flows.py --out out/flows.json --input testdata/hubble_sample.jsonl
@@ -66,9 +66,9 @@ def parse_hubble_flow(raw: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
-def collect_from_hubble(last: str) -> list[dict[str, Any]]:
+def collect_from_hubble(since: str) -> list[dict[str, Any]]:
     """Collect flows from Hubble CLI."""
-    cmd = ["hubble", "observe", "--json", "--last", last]
+    cmd = ["hubble", "observe", "-o", "json", "--since", since]
     try:
         result = subprocess.run(cmd, capture_output=True, text=True, check=True)
     except FileNotFoundError:
@@ -117,7 +117,7 @@ def main() -> int:
         epilog="""
 Examples:
   # Live collection (last 5 minutes)
-  %(prog)s --out out/flows.json --last 5m
+  %(prog)s --out out/flows.json --since 5m
 
   # From file (for testing)
   %(prog)s --out out/flows.json --input testdata/hubble_sample.jsonl
@@ -125,13 +125,13 @@ Examples:
     )
     parser.add_argument("--out", required=True, help="Output JSON file path")
     parser.add_argument("--input", help="Input JSONL file (instead of live Hubble)")
-    parser.add_argument("--last", default="5m", help="Time window for live collection (default: 5m)")
+    parser.add_argument("--since", default="5m", help="Time window for live collection (default: 5m)")
     args = parser.parse_args()
 
     if args.input:
         flows = collect_from_file(args.input)
     else:
-        flows = collect_from_hubble(args.last)
+        flows = collect_from_hubble(args.since)
 
     with open(args.out, "w") as f:
         json.dump(flows, f, indent=2)
