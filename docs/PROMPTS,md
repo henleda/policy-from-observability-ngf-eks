@@ -1,0 +1,30 @@
+# Claude Code Prompts (Copy/Paste)
+
+## 1) Scaffold scripts + make targets
+"Create a minimal `scripts/` folder with placeholder Python scripts and a Makefile with targets:
+- export
+- propose
+- generate
+Each script should support `--help` and exit non-zero on failure. Add a small `out/` folder creation step."
+
+## 2) Implement flow export
+"Implement `scripts/export_flows.py` that shells out to `hubble observe -o json` and writes `out/flows.json`.
+Include `--since` and `--namespace` options.
+Add a unit test that validates we write valid JSON when given a sample hubble output file."
+
+## 3) Parse OTel output
+"Implement `scripts/parse_otel_routes.py` that reads an OTel file exporter JSON (one JSON object per line) and produces `out/routes.json`.
+Extract route/method/status/upstream if present. Add tests using a sample fixture."
+
+## 4) Join and rank
+"Implement `scripts/join_flows_routes.py` to join by upstream/port and time window. Output `out/joined.json`.
+Then implement `scripts/rank_candidates.py` to print top N candidates and write `out/candidates.md` with evidence."
+
+## 5) Generate CNP
+"Implement `scripts/generate_cnp.py` that takes top candidates and outputs `out/generated-cnp.yaml` as a valid CiliumNetworkPolicy.
+Include stable ordering and a `--selector` argument for the endpointSelector labels."
+
+## 6) Safety loop
+"Add a script `scripts/would_deny.py` that, given generated policy and recent flows, summarizes what would be denied in audit mode.
+Do not enforce—only report."
+

@@ -1,0 +1,15 @@
+receivers:
+  filelog:
+    include: [/var/log/nginx/access.log]
+    start_at: beginning
+processors:
+  batch:
+exporters:
+  file:
+    path: /tmp/otel.jsonl
+service:
+  pipelines:
+    logs:
+      receivers: [filelog]
+      processors: [batch]
+      exporters: [file]
